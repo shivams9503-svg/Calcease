@@ -3,12 +3,15 @@
 <head>
  <meta charset="UTF-8">
  <title>CalcEase</title>
+ <meta http-equiv="Content-Security-Policy" 
+content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">">
  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
  <div class="calculator">
  <div id="screen">0</div>
+ <div id="security-log" class="security-log">Blocked attempts: 0</div>
  <div class="buttons">
   <button type="button" data-action="clear">AC</button>
   <button type="button" data-action="backspace">←</button>
@@ -36,6 +39,6 @@
     <button data-action="equals">=</button>
   </div>
  </div>
-<script src="script.js"></script>
+<script src="script.js" integrity="sha384-$ (openssl dgst -sha384 -binary script.js | openssl base64 -A)""></script>
 </body>
 </html>
