@@ -1,4 +1,16 @@
 // Calculator functionality
+const Allowed_CHARS = "0123456789+-*/.=()";
+let blockedCount = 0;
+const logBox = document.getElementById("security-log");
+
+function logBlocked(input) {
+    blockedCount++;
+    const time = new Date().toLocaleTimeString();
+    console.warn("[FIREWALL] " + time + " blocked " + input);
+    if (logBox) {
+        logBox.textContent = "Blocked attempts: " + blockedCount + " (last: \"" + input + "\" at " + time + ")";
+    }
+}
 let current = "0";
 let previous = null;
 let operator = null;
@@ -10,17 +22,21 @@ function updateScreen() {
     screen.textContent = current;
 }
 // Function to handle number input
- function inputDigit(d){
-    if(current ==="Error"||startNew){
-        current = d;
-        startNew= false;
-        } else if(current === "0") {
-            current = d;
-        } else {
-            current += d;
-        }
-        updateScreen();
+function inputDigit(d) {
+    if (current.replace(/[^0-9]/g, "").length >= 15 && !startNew) {
+        logBlocked("length limit");
+        return;
     }
+    if (current === "Error" || startNew) {
+        current = d;
+        startNew = false;
+    } else if (current === "0") {
+        current = d;
+    } else {
+        current += d;
+    }
+    updateScreen();
+}
      //Decimal point
      function inputDot(){
     if(current === "Error" || startNew){
@@ -97,4 +113,18 @@ function updateScreen() {
         else if(action === "equals") calculate();
         else if(action === "clear") clearAll();
         else if(action === "backspace") backspace();
+    });
+    document.addEventListener("keydown", function(e){
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+        if (e.key.lengh === 1 && Allowed_CHARS.includes(e.key)) {
+            logBlocked(e.key);
+            return;
+        }
+        if(e.key >= "0" && e.key <= "9") inputDigit(e.key);
+        else if(e.key === ".") inputDot();
+        else if(["+", "-", "*", "/"].includes(e.key)) chooseOperator(e.key);
+        else if(e.key === "Enter" || e.key === "=") calculate();
+        else if(e.key === "Backspace") backspace();
+        else if(e.key === "Escape") clearAll();
     });
